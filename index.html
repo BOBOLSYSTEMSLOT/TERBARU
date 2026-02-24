@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL BOBOL SYSTEM 2026</title>
+    <style>
+        :root {
+            --neon-green: #00ff41;
+            --neon-red: #ff0000;
+            --neon-blue: #00f2ff;
+        }
+
+        body, html {
+            background-color: #020202;
+            color: var(--neon-green);
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            padding: 0;
+            height:85vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.2; }
+
+        /* Efek Petir & Guncang */
+        #lightning {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; opacity: 0; z-index: 9999; pointer-events: none;
+        }
+
+        .shake { animation: shake-anim 0.2s ease-in-out infinite; }
+        @keyframes shake-anim {
+            0% { transform: translate(0,0); }
+            25% { transform: translate(5px, 5px); }
+            50% { transform: translate(-5px, 0); }
+            75% { transform: translate(5px, -5px); }
+            100% { transform: translate(0,0); }
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            z-index: 10;
+            background: rgba(0, 20, 0, 0.8);
+            padding: 30px;
+            border: 1px solid var(--neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            font-size: 2.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            position: relative;
+            text-shadow: 2px 0 var(--neon-red), -2px 0 var(--neon-blue);
+            animation: glitch-skew 1s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-skew {
+            0% { transform: skew(2deg); }
+            100% { transform: skew(-2deg); }
+        }
+
+        .jackpot-card {
+            background: linear-gradient(180deg, rgba(255,0,0,0.2) 0%, rgba(0,0,0,1) 100%);
+            border: 2px solid var(--neon-red);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            box-shadow: inset 0 0 15px var(--neon-red);
+        }
+
+        #jp-amount {
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-red);
+            font-weight: 900;
+        }
+
+        /* Button Matrix Style */
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .hacker-btn {
+            background: black;
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+            transition: 0.2s;
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+        }
+
+        .hacker-btn:hover {
+            background: var(--neon-green);
+            color: black;
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+
+        /* X Merah Floating */
+        .x-merah {
+            position: fixed;
+            top: 20%;
+            right: 10px;
+            width: 80px; height: 80px;
+            background: var(--neon-red);
+            color: white;
+            border-radius: 50%;
+            border: 4px double white;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 0 30px var(--neon-red);
+            animation: bounce 4s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-50px) rotate(20deg); }
+        }
+
+        /* LOGIN CTA */
+        .cta-login {
+            position: fixed;
+            bottom: 20px;
+            width: 80%;
+            max-width: 400px;
+            background: linear-gradient(90deg, #ff0000, #ff8000);
+            color: white;
+            padding: 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 0 30px rgba(255,0,0,0.5);
+            animation: pulse-cta 1.5s infinite;
+        }
+
+        @keyframes pulse-cta {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Overlay */
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98); display: none;
+            flex-direction: column; justify-content: center; align-items: center; z-index: 1000;
+        }
+
+        .bar-container { width: 80%; height: 30px; border: 1px solid var(--neon-green); margin: 20px 0; border-radius: 5px; overflow: hidden;}
+        #bar { height: 100%; width: 0%; background: var(--neon-green); box-shadow: 0 0 20px var(--neon-green); }
+
+        #console-log {
+            position: fixed; bottom: 100px; left: 10px; font-size: 0.7rem; color: #005500; pointer-events: none;
+        }
+    </style>
+</head>
+<body onclick="initAudio()">
+
+    <div id="lightning"></div>
+    <canvas id="bg-canvas"></canvas>
+    
+    <div id="console-log"></div>
+
+    <audio id="bgm" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container" id="main-ui">
+        <div class="glitch">SYSTEM BOBOL SLOT v8.6 2026
+        </div>
+        
+        <div class="jackpot-card">
+            <div style="font-size: 0.7rem; letter-spacing: 3px;">GLOBAL JACKPOT PROGRESSIVE</div>
+            <div id="jp-amount">IDR 50.000.000</div>
+            <div style="font-size: 0.6rem; color: yellow;">STATUS: TARGET HANYA UNTUK AKUN YANG TERPILIH...</div>
+        </div>
+
+        <div class="btn-grid">
+            <button class="hacker-btn" onclick="startBruteForce('PGSOFT')">>> BOBOL SYSTEM
+            PGSOFT</button>
+            <button class="hacker-btn" onclick="startBruteForce('PRAGMATIC')">>> BOBOL SYSTEM PRAGMATIC</button>
+            <button class="hacker-btn" onclick="startBruteForce('SKATER')">>>MAHJONG
+            WAYS1</button>
+            <button class="hacker-btn" onclick="startBruteForce('MICRO')">>>MAHJONG
+            WAYS2</button>
+        </div>
+    </div>
+
+    <button class="x-merah" onclick="startBruteForce('X-MERAH')">DIJAMIN WORK<br>100%</button>
+
+    <a href="https://nagacuan44.click/register.php?ref=R618447" class="cta-login">
+        DAFTAR & KLAIM SEKARANG..!!!
+    </a>
+
+    <div id="overlay">
+        <div style="font-size: 1.5rem; letter-spacing: 5px;" id="load-label">INJECTING...</div>
+        <div class="bar-container">
+            <div id="bar"></div>
+        </div>
+        <div id="percent" style="font-size: 3rem;">0%</div>
+        <div id="hack-status" style="color: #666;">ACCESSING CORE...</div>
+    </div>
+
+    <script>
+        function initAudio() { document.getElementById('bgm').play().catch(()=>{}); }
+
+        // Fake Console Log di Background
+        const consoleEl = document.getElementById('console-log');
+        const logs = ["Connecting to proxy...", "Bypassing SSL...", "Handshake success...", "Injecting SQL...", "Finding Exploit...", "Root Access Granted..."];
+        setInterval(() => {
+            let p = document.createElement('div');
+            p.innerText = "> " + logs[Math.floor(Math.random()*logs.length)];
+            consoleEl.appendChild(p);
+            if(consoleEl.childNodes.length > 10) consoleEl.removeChild(consoleEl.firstChild);
+        }, 1000);
+
+        function startBruteForce(target) {
+            const overlay = document.getElementById('overlay');
+            const bar = document.getElementById('bar');
+            const percent = document.getElementById('percent');
+            const status = document.getElementById('hack-status');
+            const mainUi = document.getElementById('main-ui');
+            const light = document.getElementById('lightning');
+
+            overlay.style.display = 'flex';
+            document.getElementById('load-label').innerText = "BOBOL " + target;
+            
+            let progress = 0;
+            let timer = setInterval(() => {
+                if (progress >= 100) {
+                    clearInterval(timer);
+                    
+                    // Efek Sukses Brutal
+                    light.style.opacity = '1';
+                    document.body.classList.add('shake');
+                    
+                    setTimeout(() => {
+                        light.style.opacity = '0';
+                        document.body.classList.remove('shake');
+                        status.innerText = "SYSTEM SUDAH TERBOBOL!";
+                        status.style.color = "yellow";
+                        
+                        setTimeout(() => {
+                            alert("STATUS: SUCCESS!\nSystem " + target + " Berhasil Ditembus.\segera DAFTAR & deposit sebelum kembali ke normal ID Anda.");
+                            overlay.style.display = 'none';
+                            progress = 0;
+                            bar.style.width = '0%';
+                        }, 1000);
+                    }, 500);
+                    
+                } else {
+                    progress += Math.floor(Math.random() * 3) + 1;
+                    if(progress > 100) progress = 100;
+                    bar.style.width = progress + '%';
+                    percent.innerText = progress + '%';
+
+                    if(progress == 30) status.innerText = "DECRYPTING DATABASE...";
+                    if(progress == 60) status.innerText = "BYPASSING CLOUDFLARE...";
+                    if(progress == 90) status.innerText = "SENDING WIN-RATE PACKETS...";
+                }
+            }, 60);
+        }
+
+        // Jackpot Live
+        setInterval(() => {
+            document.getElementById('jp-amount').innerText = "IDR " + (50000000 + Math.floor(Math.random()*20000)).toLocaleString('id-ID');
+        }, 800);
+
+        // Matrix Rain
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        const fontSize = 16;
+        const columns = canvas.width/fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function draw() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#0F0";
+            ctx.font = fontSize + "px monospace";
+            for(let i = 0; i < drops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+                if(drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(draw, 30);
+    </script>
+</body>
+</html>
